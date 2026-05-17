@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Single Ticket Booking - Smart PMPML</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Replace nav in ALL HTML files -->
+<nav class="navbar">
+    <div class="nav-container">
+        <div class="logo">
+            <i class="fas fa-bus"></i> Smart PMPML
+        </div>
+        <ul class="nav-menu">
+            <li><a href="#home" onclick="showHome()">Home</a></li>
+            <li><a href="busroutes.html">Bus Routes</a></li>
+            <li><a href="livetracking.html">Live Tracking</a></li>
+            <li><a href="bookticket.html">Book Ticket</a></li>
+            <li id="authNav">
+                <a href="#" onclick="showLogin()">Login</a>
+            </li>
+        </ul>
+        <div class="hamburger">
+            <span></span><span></span><span></span>
+        </div>
+    </div>
+</nav>
+
+    <!-- Advanced Single Ticket with Custom Source-Dest -->
+    <section class="section">
+        <div class="form-container" style="max-width: 700px;">
+            <div style="text-align: center; margin-bottom: 2.5rem;">
+                <i class="fas fa-ticket-alt" style="font-size: 4rem; color: #17a2b8;"></i>
+                <h2 style="color: var(--dark-gray);">Smart Single Ticket</h2>
+                <p style="color: var(--gray);">Enter exact source & destination (Max ₹50/route)</p>
+            </div>
+
+            <form id="bookingForm">
+                <!-- Bus Number -->
+                <div class="form-group">
+                    <label><i class="fas fa-bus"></i> Bus Number *</label>
+                    <select id="busNumber" required onchange="updateRouteInfo()">
+                        <option value="">Select Bus Number</option>
+                        <!-- Bus 15: Swargate-Hinjewadi (Max ₹45) -->
+                        <option value="15" data-source="Swargate" data-dest="Hinjewadi" data-maxfare="45">15 - Swargate → Hinjewadi (Max ₹45)</option>
+                        <!-- Bus 51: Shivajinagar-Dhayri (Max ₹40) -->
+                        <option value="51" data-source="Shivajinagar" data-dest="Dhayri Maruti Mandir" data-maxfare="40">51 - Shivajinagar → Dhayri (Max ₹40)</option>
+                        <!-- Bus 50: PCMC-Shivajinagar (Max ₹42) -->
+                        <option value="50" data-source="PCMC" data-dest="Shivajinagar" data-maxfare="42">50 - PCMC → Shivajinagar (Max ₹42)</option>
+                        <!-- Bus 78: Katraj-Kothrud (Max ₹35) -->
+                        <option value="78" data-source="Katraj" data-dest="Kothrud" data-maxfare="35">78 - Katraj → Kothrud (Max ₹35)</option>
+                        <!-- Bus 120: Wakad-Shivajinagar (Max ₹40) -->
+                        <option value="120" data-source="Wakad" data-dest="Shivajinagar" data-maxfare="40">120 - Wakad → Shivajinagar (Max ₹40)</option>
+                        <!-- Bus 206: Hinjewadi-Swargate (Max ₹45) -->
+                        <option value="206" data-source="Hinjewadi" data-dest="Swargate" data-maxfare="45">206 - Hinjewadi → Swargate (Max ₹45)</option>
+                        <!-- Bus 89: Viman Nagar-Airport (Max ₹30) -->
+                        <option value="89" data-source="Viman Nagar" data-dest="Airport" data-maxfare="30">89 - Viman Nagar → Airport (Max ₹30)</option>
+                        <!-- Bus 135: Kothrud-Pimpri (Max ₹50) -->
+                        <option value="135" data-source="Kothrud" data-dest="Pimpri" data-maxfare="50">135 - Kothrud → Pimpri (Max ₹50)</option>
+                    </select>
+                </div>
+
+                <!-- Dynamic Route Display -->
+                <div id="routeInfo" class="form-group" style="display: none; background: #f8f9fa; padding: 1.5rem; border-radius: 12px; border-left: 4px solid var(--primary-green);">
+                    <div style="display: flex; justify-content: space-between;">
+                        <span style="font-weight: bold;">
+                            <i class="fas fa-route"></i> Full Route: <span id="routeSource"></span> → <span id="routeDest"></span>
+                        </span>
+                        <span id="routeMaxFare" style="color: var(--primary-green); font-weight: bold;"></span>
+                    </div>
+                </div>
+
+                <!-- Custom Source-Destination Text Inputs -->
+                <div class="form-group">
+                    <label><i class="fas fa-map-marker-alt"></i> Your Source Stop *</label>
+                    <input type="text" id="customSource" placeholder="e.g. Deccan Gymkhana, Baner, Aundh" list="sourceStops" required oninput="calculateDynamicFare()">
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fas fa-map-marker-alt"></i> Your Destination Stop *</label>
+                    <input type="text" id="customDest" placeholder="e.g. Sinhagad Road, Dhayri, Warje" list="destStops" required oninput="calculateDynamicFare()">
+                </div>
+
+                <!-- Datalist for popular stops -->
+                <datalist id="sourceStops">
+                    <option>Deccan Gymkhana</option>
+                    <option>Baner</option>
+                    <option>Aundh</option>
+                    <option>Swargate</option>
+                    <option>PCMC</option>
+                    <option>Hinjewadi</option>
+                    <option>Katraj</option>
+                    <option>Viman Nagar</option>
+                    <option>Wakad</option>
+                    <option>Kothrud</option>
+                    <option>Shivajinagar</option>
+                </datalist>
+                <datalist id="destStops">
+                    <option>Sinhagad Road</option>
+                    <option>Dhayri</option>
+                    <option>Warje</option>
+                    <option>Hinjewadi</option>
+                    <option>Airport</option>
+                    <option>Swargate</option>
+                    <option>Shivajinagar</option>
+                    <option>Pimpri</option>
+                    <option>Kothrud</option>
+                </datalist>
+
+                <div class="form-group">
+                    <label><i class="fas fa-venus-mars"></i> Gender *</label>
+                    <select id="gender" required>
+                        <option value="">Select Gender</option>
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fas fa-id-card"></i> Government ID Type *</label>
+                    <select id="govIdType" required onchange="updateIdPlaceholder()">
+                        <option value="">Select ID Type</option>
+                        <option value="aadhar">Aadhaar Card</option>
+                        <option value="pan">PAN Card</option>
+                        <option value="voter">Voter ID</option>
+                        <option value="dl">Driving License</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fas fa-hashtag"></i> Last 4 Digits *</label>
+                    <input type="text" id="govIdLast4" placeholder="XXXX" maxlength="4" pattern="[0-9]{4}" required>
+                </div>
+
+                <!-- Dynamic Fare Display -->
+                <div id="fareSection" class="form-group" style="background: #f8f9fa; padding: 1.5rem; border-radius: 12px; border-left: 4px solid #17a2b8;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span><strong>Smart Fare:</strong></span>
+                        <span id="fareDisplay" style="font-size: 1.5rem; font-weight: bold; color: #17a2b8;">₹0</span>
+                    </div>
+                    <div style="margin-top: 0.5rem; color: var(--gray); font-size: 0.9rem;">
+                        <div id="distanceDisplay">Select bus & stops</div>
+                        <div>Validity: <strong>24 Hours</strong></div>
+                        <div>Booked: <span id="currentTime">--:--</span></div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary" style="background: linear-gradient(45deg, #17a2b8, #138496);">
+                    <i class="fas fa-bolt"></i> Book Ticket (₹<span id="finalFare">0</span>)
+                </button>
+            </form>
+
+            <!-- Success Section -->
+            <div id="ticketGenerated" style="display: none;"></div>
+        </div>
+    </section>
+
+    <script src="script.js"></script>
+    <script src="universal-pass.js"></script>
+<script>
+initDailyTicketForm(); // pass_type = 'daily_ticket'
+</script>
+    <script>
+        let currentMaxFare = 0;
+
+        // Show route info & set max fare
+        function updateRouteInfo() {
+            const busSelect = document.getElementById('busNumber');
+            const routeInfo = document.getElementById('routeInfo');
+            const routeSource = document.getElementById('routeSource');
+            const routeDest = document.getElementById('routeDest');
+            const routeMaxFare = document.getElementById('routeMaxFare');
+
+            if (busSelect.value) {
+                const source = busSelect.options[busSelect.selectedIndex].dataset.source;
+                const dest = busSelect.options[busSelect.selectedIndex].dataset.dest;
+                currentMaxFare = parseInt(busSelect.options[busSelect.selectedIndex].dataset.maxfare);
+
+                routeSource.textContent = source;
+                routeDest.textContent = dest;
+                routeMaxFare.textContent = `Max ₹${currentMaxFare}`;
+                routeInfo.style.display = 'block';
+                calculateDynamicFare();
+            } else {
+                routeInfo.style.display = 'none';
+                currentMaxFare = 0;
+            }
+        }
+
+        // Dynamic fare based on custom stops (capped by route max)
+        function calculateDynamicFare() {
+            const busSelect = document.getElementById('busNumber');
+            const customSource = document.getElementById('customSource').value;
+            const customDest = document.getElementById('customDest').value;
+            const fareDisplay = document.getElementById('fareDisplay');
+            const distanceDisplay = document.getElementById('distanceDisplay');
+            const finalFare = document.getElementById('finalFare');
+
+            if (busSelect.value && customSource && customDest && currentMaxFare > 0) {
+                // Simulate distance based on stop names (simplified logic)
+                const sourceLen = customSource.length;
+                const destLen = customDest.length;
+                const estimatedDistance = Math.min(25, Math.max(3, (sourceLen + destLen) / 3)); // 3-25km range
+                
+                // Base fare ₹1.8/km but capped by route max
+                let baseFare = Math.round(estimatedDistance * 1.8);
+                const finalFareAmount = Math.min(currentMaxFare, Math.max(15, baseFare)); // Min ₹15
+
+                fareDisplay.textContent = `₹${finalFareAmount}`;
+                distanceDisplay.innerHTML = `
+                    ${customSource} → ${customDest}<br>
+                    <small>Est. ${estimatedDistance.toFixed(1)}km | Route Max ₹${currentMaxFare}</small>
+                `;
+                document.getElementById('finalFare').textContent = finalFareAmount;
+            }
+        }
+
+        function updateIdPlaceholder() {
+            const idType = document.getElementById('govIdType').value;
+            const idInput = document.getElementById('govIdLast4');
+            const placeholders = {
+                aadhar: 'Last 4 Aadhaar',
+                pan: 'Last 4 PAN', 
+                voter: 'Last 4 Voter',
+                dl: 'Last 4 DL'
+            };
+            idInput.placeholder = placeholders[idType] || 'XXXX';
+        }
+
+        // Live time
+        function updateCurrentTime() {
+            const now = new Date();
+            document.getElementById('currentTime').textContent = now.toLocaleString('en-IN', {
+                timeZone: 'Asia/Kolkata',
+                hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short'
+            });
+        }
+        updateCurrentTime();
+        setInterval(updateCurrentTime, 1000);
+
+        // Form submit
+        document.getElementById('bookingForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const busSelect = document.getElementById('busNumber');
+            const busNo = busSelect.value;
+            const fullRouteSource = busSelect.options[busSelect.selectedIndex].dataset.source;
+            const fullRouteDest = busSelect.options[busSelect.selectedIndex].dataset.dest;
+            const customSource = document.getElementById('customSource').value;
+            const customDest = document.getElementById('customDest').value;
+            const idTypeText = document.getElementById('govIdType').options[document.getElementById('govIdType').selectedIndex].text;
+            const idLast4 = document.getElementById('govIdLast4').value;
+            const fare = document.getElementById('finalFare').textContent;
+            const ticketId = `QT${busNo}${Date.now().toString().slice(-4)}`;
+
+            document.getElementById('ticketGenerated').innerHTML = `
+                <div style="display: none;"></div>
+                <div style="padding: 2rem; background: #d1ecf1; border-radius: 20px; border: 3px solid #17a2b8; text-align: center;">
+                    <i class="fas fa-check-circle" style="font-size: 4rem; color: #17a2b8;"></i>
+                    <h3 style="color: #17a2b8;">Ticket Generated!</h3>
+                    <div style="background: white; padding: 2rem; border-radius: 15px; margin: 1.5rem 0; box-shadow: var(--shadow);">
+                        <div style="font-size: 1.3rem; font-weight: bold; color: #17a2b8; margin-bottom: 1rem;">
+                            ${ticketId}
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; font-size: 1rem;">
+                            <div><strong>🚌 Bus:</strong> ${busNo}</div>
+                            <div><strong>₹${fare}</strong></div>
+                            <div><strong>Route:</strong> ${fullRouteSource} → ${fullRouteDest}</div>
+                            <div><strong>Travel:</strong> ${customSource} → ${customDest}</div>
+                            <div><strong>Gender:</strong> ${document.getElementById('gender').value.toUpperCase()}</div>
+                            <div><strong>ID:</strong> ${idTypeText}<br><small>****${idLast4}</small></div>
+                        </div>
+                        <div style="margin-top: 1rem; padding-top: 1rem; border-top: 2px solid #17a2b8; font-size: 0.9rem;">
+                            <strong>✅ Valid 24 Hours | ${document.getElementById('currentTime').textContent}</strong>
+                        </div>
+                    </div>
+                    <div class="qr-container">
+                        <div class="qr-code">
+                            <div style="font-family: monospace; font-size: 2rem; letter-spacing: 0.2rem;">
+                                ${ticketId}<br>
+                                Bus ${busNo}<br>
+                                ${idLast4}
+                            </div>
+                        </div>
+                    </div>
+                    <button onclick="printTicket()" class="btn-primary" style="background: linear-gradient(45deg, #17a2b8, #138496); padding: 1rem 2rem; margin-top: 1rem;">
+                        <i class="fas fa-print"></i> Print Ticket
+                    </button>
+                </div>
+            `;
+
+            document.getElementById('bookingForm').style.display = 'none';
+            document.getElementById('ticketGenerated').style.display = 'block';
+        });
+
+        function printTicket() {
+            window.print();
+        }
+    </script>
+</body>
+</html>

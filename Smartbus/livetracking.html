@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Bus Tracking - Smart PMPML</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <style>
+        .tracking-container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+        .permission-prompt { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 3rem; border-radius: 20px; text-align: center; margin-bottom: 2rem; }
+        .map-container { height: 70vh; border-radius: 20px; overflow: hidden; box-shadow: var(--shadow); position: relative; }
+        .bus-icon { font-size: 1.5rem !important; }
+        .user-location { animation: pulse 2s infinite; }
+        .control-panel { position: absolute; top: 20px; right: 20px; background: white; padding: 1rem; border-radius: 12px; box-shadow: var(--shadow); z-index: 1000; }
+        .bus-list { max-height: 300px; overflow-y: auto; margin-top: 1rem; }
+        .bus-item { padding: 0.8rem; margin: 0.5rem 0; background: #f8f9fa; border-radius: 8px; cursor: pointer; transition: all 0.3s; }
+        .bus-item:hover, .bus-item.active { background: var(--primary-green); color: white; }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+        /* =========================
+   PROFILE DROPDOWN STYLES
+========================= */
+
+.profile-dropdown {
+    position: relative;
+}
+
+.profile-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(135deg, #28a745, #20c997);
+    color: white;
+    padding: 0.7rem 1.2rem;
+    border-radius: 25px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+    border: none;
+    cursor: pointer;
+}
+
+.profile-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(40, 167, 69, 0.4);
+}
+
+.profile-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #fff, #f8f9fa);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: #28a745;
+    border: 2px solid rgba(255,255,255,0.8);
+}
+
+.dropdown-menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    min-width: 220px;
+    background: rgba(255,255,255,0.98);
+    backdrop-filter: blur(20px);
+    border-radius: 16px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+    border: 1px solid rgba(255,255,255,0.2);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: all 0.3s ease;
+    z-index: 1001;
+    overflow: hidden;
+}
+
+.dropdown-menu.active {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 1rem 1.2rem;
+    color: #333;
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+}
+
+.dropdown-item:hover {
+    background: rgba(40, 167, 69, 0.1);
+    color: #28a745;
+    padding-left: 1.5rem;
+}
+
+.dropdown-item:last-child {
+    border-bottom: none;
+    color: #dc3545;
+}
+
+.dropdown-item:last-child:hover {
+    background: rgba(220, 53, 69, 0.1);
+    color: #dc3545;
+}
+    </style>
+</head>
+<body>
+   <!-- Replace nav in ALL HTML files -->
+<nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-bus"></i> Smart Urban Bus
+            </div>
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="busroutes.html">Bus Routes</a></li>
+                <li><a href="livetracking.html">Live Tracking</a></li>
+                <li><a href="bookticket.html">Book Ticket</a></li>
+                <!-- 🔥 DYNAMIC AUTH/PROFILE NAV 🔥 -->
+                <li id="authNav" style="list-style: none;">
+
+    <!-- LOGIN BUTTON (DEFAULT) -->
+    <a href="login.html" 
+       class="login-link" 
+       id="loginLink"
+       style="color: #28a745; text-decoration: none; display: flex; align-items: center; gap: 8px;">
+
+        <i class="fas fa-sign-in-alt"></i> Login
+    </a>
+
+    <!-- PROFILE DROPDOWN -->
+    <div class="profile-dropdown" id="profileDropdown" style="display: none;">
+
+        <button class="profile-btn" id="profileBtn">
+
+            <div class="profile-avatar" id="profileAvatar">
+                U
+            </div>
+
+            <span id="profileName">User</span>
+
+            <i class="fas fa-chevron-down"></i>
+
+        </button>
+
+        <div class="dropdown-menu" id="dropdownMenu">
+
+            <a href="profile.html" class="dropdown-item">
+                <i class="fas fa-user"></i>
+                My Profile
+            </a>
+
+            <a href="mybookings.html" class="dropdown-item">
+                <i class="fas fa-ticket-alt"></i>
+                My Bookings
+            </a>
+
+            <a href="#" class="dropdown-item" onclick="logoutUser()">
+                <i class="fas fa-sign-out-alt"></i>
+                Logout
+            </a>
+
+        </div>
+
+    </div>
+
+</li>
+            </ul>
+            <div class="hamburger" onclick="toggleMenu()">
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="tracking-container">
+        <!-- Permission Prompt -->
+        <div id="permissionPrompt" class="permission-prompt">
+            <i class="fas fa-map-marker-alt" style="font-size: 4rem; margin-bottom: 1rem;"></i>
+            <h2>Live Bus Tracking</h2>
+            <p style="font-size: 1.2rem; margin-bottom: 2rem;">Track buses in real-time near you</p>
+            <button id="enableLocation" class="search-btn" style="padding: 1.2rem 3rem; font-size: 1.2rem; background: white; color: #667eea; border: none;">
+                <i class="fas fa-location-arrow"></i> Enable Location & Track
+            </button>
+            <p style="margin-top: 1rem; font-size: 0.9rem; opacity: 0.9;">We need location access for nearest buses</p>
+        </div>
+
+        <!-- Map & Controls -->
+        <div id="mapSection" style="display: none;">
+            <div class="map-container" id="map"></div>
+            
+            <div class="control-panel">
+                <h4><i class="fas fa-buses"></i> Nearby Buses (<span id="busCount">0</span>)</h4>
+                <div class="bus-list" id="busList"></div>
+                <button onclick="refreshBuses()" class="search-btn" style="width: 100%; margin-top: 0.5rem; padding: 0.6rem; font-size: 0.9rem;">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="script.js"></script>
+    <script>
+window.onload = function() {
+    protectPage(); // Auto-checks login
+};
+</script>
+    <script>
+        let map, userMarker, buses = [];
+        const puneCenter = [18.5204, 73.8567]; // Pune coordinates
+
+        // Initialize map
+        function initMap() {
+            map = L.map('map').setView(puneCenter, 12);
+            
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(map);
+
+            // Add user location marker
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        const userPos = [position.coords.latitude, position.coords.longitude];
+                        userMarker = L.marker(userPos, {
+                            icon: L.divIcon({
+                                className: 'user-location',
+                                html: '<i class="fas fa-user-circle" style="color: #ff6b6b; font-size: 2rem;"></i>',
+                                iconSize: [30, 30]
+                            })
+                        }).addTo(map).bindPopup('Your Location');
+                        map.setView(userPos, 13);
+                    },
+                    () => {
+                        // Fallback to Pune center
+                        userMarker = L.marker(puneCenter, {
+                            icon: L.divIcon({
+                                className: 'user-location',
+                                html: '<i class="fas fa-map-marker-alt" style="color: #ff6b6b;"></i>',
+                                iconSize: [25, 25]
+                            })
+                        }).addTo(map).bindPopup('Pune Center');
+                    }
+                );
+            }
+        }
+
+        // Simulate bus data (Real-time GPS simulation)
+        function generateBusData() {
+            const busRoutes = [
+                { id: '15', name: 'Bus 15', route: 'Swargate-Hinjewadi', color: '#28a745' },
+                { id: '51', name: 'Bus 51', route: 'Shivajinagar-Dhayri', color: '#17a2b8' },
+                { id: '50', name: 'Bus 50', route: 'PCMC-Shivajinagar', color: '#ffc107' },
+                { id: '78', name: 'Bus 78', route: 'Katraj-Kothrud', color: '#dc3545' },
+                { id: '120', name: 'Bus 120', route: 'Wakad-Shivajinagar', color: '#6f42c1' }
+            ];
+
+            buses = busRoutes.map((bus, index) => ({
+                ...bus,
+                lat: puneCenter[0] + (Math.sin(Date.now() / 10000 + index) * 0.02),
+                lng: puneCenter[1] + (Math.cos(Date.now() / 10000 + index) * 0.02),
+                eta: Math.floor(Math.random() * 20) + 5,
+                speed: Math.floor(Math.random() * 40) + 20
+            }));
+        }
+
+        // Update bus markers
+        function updateBuses() {
+            // Clear existing markers
+            buses.forEach(bus => {
+                if (bus.marker) map.removeLayer(bus.marker);
+                if (bus.polyline) map.removeLayer(bus.polyline);
+            });
+
+            generateBusData();
+
+            buses.forEach(bus => {
+                // Bus marker with custom icon
+                bus.marker = L.marker([bus.lat, bus.lng], {
+                    icon: L.divIcon({
+                        className: 'bus-icon',
+                        html: `<i class="fas fa-bus" style="color: ${bus.color}; font-size: 1.8rem;"></i>`,
+                        iconSize: [30, 30],
+                        iconAnchor: [15, 15]
+                    })
+                }).addTo(map)
+                .bindPopup(`
+                    <b>${bus.name}</b><br>
+                    Route: ${bus.route}<br>
+                    ETA: ${bus.eta} min<br>
+                    Speed: ${bus.speed} km/h<br>
+                    <button onclick="trackBus('${bus.id}')" style="background: ${bus.color}; color: white; border: none; padding: 0.5rem 1rem; border-radius: 5px; cursor: pointer;">
+                        Track This Bus
+                    </button>
+                `);
+
+                // Simple route line
+                const routePoints = [
+                    [bus.lat - 0.005, bus.lng - 0.005],
+                    [bus.lat, bus.lng],
+                    [bus.lat + 0.005, bus.lng + 0.005]
+                ];
+                bus.polyline = L.polyline(routePoints, {color: bus.color, weight: 4, opacity: 0.7}).addTo(map);
+            });
+
+            updateBusList();
+            document.getElementById('busCount').textContent = buses.length;
+        }
+
+        // Bus list in control panel
+        function updateBusList() {
+            const busList = document.getElementById('busList');
+            busList.innerHTML = buses.map(bus => `
+                <div class="bus-item" onclick="trackBus('${bus.id}')" data-bus="${bus.id}">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span><i class="fas fa-bus" style="color: ${bus.color}; margin-right: 0.5rem;"></i>${bus.name}</span>
+                        <span>${bus.eta}' | ${bus.speed}km/h</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Track specific bus
+        function trackBus(busId) {
+            const bus = buses.find(b => b.id === busId);
+            if (bus) {
+                map.setView([bus.lat, bus.lng], 15);
+                document.querySelectorAll('.bus-item').forEach(item => {
+                    item.classList.toggle('active', item.dataset.bus === busId);
+                });
+            }
+        }
+
+        // Refresh buses
+        function refreshBuses() {
+            updateBuses();
+        }
+
+        // Enable location & start tracking
+        document.getElementById('enableLocation').addEventListener('click', function() {
+            document.getElementById('permissionPrompt').style.display = 'none';
+            document.getElementById('mapSection').style.display = 'block';
+            
+            initMap();
+            updateBuses();
+            
+            // Auto-update every 10 seconds
+            setInterval(updateBuses, 10000);
+        });
+
+        // Initial load check
+        if (navigator.permissions) {
+            navigator.permissions.query({name: 'geolocation'}).then(permission => {
+                if (permission.state === 'granted') {
+                    document.getElementById('enableLocation').click();
+                }
+            });
+        }
+        // ===============================
+// CHECK LOGIN STATUS
+// ===============================
+
+const userName = localStorage.getItem("userName");
+const userEmail = localStorage.getItem("userEmail");
+
+const loginLink = document.getElementById("loginLink");
+const profileDropdown = document.getElementById("profileDropdown");
+
+if (userName && userEmail) {
+
+    // HIDE LOGIN BUTTON
+    loginLink.style.display = "none";
+
+    // SHOW PROFILE
+    profileDropdown.style.display = "block";
+
+    // SET USER NAME
+    document.getElementById("profileName").textContent = userName;
+
+    // SET AVATAR LETTER
+    document.getElementById("profileAvatar").textContent =
+        userName.charAt(0).toUpperCase();
+}
+
+// ===============================
+// PROFILE DROPDOWN
+// ===============================
+
+const profileBtn = document.getElementById('profileBtn');
+const dropdownMenu = document.getElementById('dropdownMenu');
+
+if (profileBtn) {
+
+    profileBtn.addEventListener('click', () => {
+
+        dropdownMenu.classList.toggle('active');
+    });
+
+    document.addEventListener('click', (e) => {
+
+        if (!profileBtn.contains(e.target)) {
+
+            dropdownMenu.classList.remove('active');
+        }
+    });
+}
+
+// ===============================
+// LOGOUT FUNCTION
+// ===============================
+
+function logoutUser() {
+
+    localStorage.removeItem("userName");
+    localStorage.removeItem("userEmail");
+
+    alert("Logged out successfully!");
+
+    window.location.href = "login.html";
+}
+    </script>
+</body>
+</html>

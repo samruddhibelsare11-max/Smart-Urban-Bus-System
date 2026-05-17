@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Ticket - Smart PMPML</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* 🆕 EXACT SAME PROFILE STYLES AS INDEX.HTML */
+        .profile-dropdown {
+            position: relative;
+        }
+        
+        .profile-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            padding: 0.7rem 1.2rem;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+            border: none;
+            cursor: pointer;
+        }
+        
+        .profile-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(40, 167, 69, 0.4);
+        }
+        
+        .profile-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #fff, #f8f9fa);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: #28a745;
+            border: 2px solid rgba(255,255,255,0.8);
+        }
+        
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            min-width: 220px;
+            background: rgba(255,255,255,0.98);
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            border: 1px solid rgba(255,255,255,0.2);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+            z-index: 1001;
+            overflow: hidden;
+        }
+        
+        .dropdown-menu.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 1rem 1.2rem;
+            color: #333;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+        
+        .dropdown-item:hover {
+            background: rgba(40, 167, 69, 0.1);
+            color: #28a745;
+            padding-left: 1.5rem;
+        }
+        
+        .dropdown-item:last-child {
+            border-bottom: none;
+            color: #dc3545;
+        }
+        
+        .dropdown-item:last-child:hover {
+            background: rgba(220, 53, 69, 0.1);
+            color: #dc3545;
+        }
+
+        /* CLEAN WHITE DESIGN */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.08);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            padding: 1rem 0;
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 2rem;
+        }
+
+        .logo {
+            font-size: 1.6rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #28a745, #20c997);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            gap: 2.5rem;
+            align-items: center;
+        }
+
+        .nav-menu a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-menu a:hover {
+            color: #28a745 !important;
+        }
+
+        .nav-menu .active {
+            color: #28a745;
+        }
+
+        /* MAIN CONTENT - HORIZONTAL LAYOUT */
+        .main-content {
+            padding-top: 120px;
+            padding-bottom: 5rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .tickets-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .tickets-header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 1rem;
+        }
+
+        .tickets-header p {
+            font-size: 1.2rem;
+            color: #666;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: #28a745;
+            font-weight: 600;
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            background: rgba(40, 167, 69, 0.1);
+            border: 2px solid rgba(40, 167, 69, 0.2);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+            display: inline-block;
+            font-size: 0.95rem;
+        }
+
+        .back-link:hover {
+            background: rgba(40, 167, 69, 0.2);
+            transform: translateY(-2px);
+            color: #28a745;
+        }
+
+        /* HORIZONTAL TICKET GRID */
+        .ticket-grid {
+            display: flex;
+            gap: 2rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 3rem;
+        }
+
+        .ticket-card {
+            background: white;
+            border-radius: 20px;
+            padding: 2.5rem 2rem;
+            text-align: center;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            flex: 1;
+            min-width: 320px;
+            max-width: 380px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        }
+
+        .ticket-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(40, 167, 69, 0.1), transparent);
+            transition: left 0.6s;
+        }
+
+        .ticket-card:hover::before {
+            left: 100%;
+        }
+
+        .ticket-card:hover {
+            transform: translateY(-10px);
+            border-color: #28a745;
+            box-shadow: 0 20px 40px rgba(40, 167, 69, 0.15);
+        }
+
+        .ticket-card.selected {
+            border-color: #28a745;
+            background: linear-gradient(135deg, rgba(40, 167, 69, 0.05), rgba(40, 167, 69, 0.02));
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(40, 167, 69, 0.2);
+        }
+
+        .ticket-icon {
+            font-size: 3rem;
+            margin-bottom: 1.5rem;
+            padding: 1.2rem;
+            border-radius: 50%;
+            display: inline-block;
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            box-shadow: 0 8px 25px rgba(40, 167, 69, 0.3);
+        }
+
+        .ticket-card h3 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 1rem;
+        }
+
+        .ticket-price {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #28a745, #20c997);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .ticket-card p {
+            color: #666;
+            margin-bottom: 1rem;
+            font-weight: 500;
+            line-height: 1.6;
+        }
+
+        .ticket-card small {
+            color: #28a745;
+            font-weight: 700;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .ticket-btn {
+            margin-top: 1.5rem;
+            padding: 1rem 2rem;
+            border: 2px solid #28a745;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: transparent;
+            color: #28a745;
+            font-family: inherit;
+        }
+
+        .ticket-btn:hover {
+            background: #28a745;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(40, 167, 69, 0.3);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-menu {
+                display: none;
+            }
+
+            .ticket-grid {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .tickets-header h1 {
+                font-size: 2.2rem;
+            }
+
+            .main-content {
+                padding: 0 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar - EXACT SAME AS BEFORE -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-bus"></i> Smart Urban Bus
+            </div>
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="busroutes.html">Bus Routes</a></li>
+                <li><a href="livetracking.html">Live Tracking</a></li>
+                <li><a href="bookticket.html">Book Ticket</a></li>
+                <!-- 🔥 DYNAMIC AUTH/PROFILE NAV 🔥 -->
+                <li id="authNav" style="list-style: none;">
+
+    <!-- LOGIN BUTTON (DEFAULT) -->
+    <a href="login.html" 
+       class="login-link" 
+       id="loginLink"
+       style="color: #28a745; text-decoration: none; display: flex; align-items: center; gap: 8px;">
+
+        <i class="fas fa-sign-in-alt"></i> Login
+    </a>
+
+    <!-- PROFILE DROPDOWN -->
+    <div class="profile-dropdown" id="profileDropdown" style="display: none;">
+
+        <button class="profile-btn" id="profileBtn">
+
+            <div class="profile-avatar" id="profileAvatar">
+                U
+            </div>
+
+            <span id="profileName">User</span>
+
+            <i class="fas fa-chevron-down"></i>
+
+        </button>
+
+        <div class="dropdown-menu" id="dropdownMenu">
+
+            <a href="profile.html" class="dropdown-item">
+                <i class="fas fa-user"></i>
+                My Profile
+            </a>
+
+            <a href="mybookings.html" class="dropdown-item">
+                <i class="fas fa-ticket-alt"></i>
+                My Bookings
+            </a>
+
+            <a href="#" class="dropdown-item" onclick="logoutUser()">
+                <i class="fas fa-sign-out-alt"></i>
+                Logout
+            </a>
+
+        </div>
+
+    </div>
+
+</li>
+            </ul>
+            <div class="hamburger" onclick="toggleMenu()">
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- UPDATED HORIZONTAL LAYOUT - 3 CARDS -->
+    <div class="main-content">
+        <div class="tickets-header">
+            <h1>Book Your PMPML Ticket</h1>
+            <p>Select from Daily Pass, Daily Ticket or Long-term Passes for seamless travel across Pune & PCMC</p>
+            <a href="index.html" class="back-link">
+                <i class="fas fa-arrow-left"></i>
+                Back to Home
+            </a>
+        </div>
+
+        <div class="ticket-grid">
+            <!-- 1. DAILY PASS (UNCHANGED) -->
+            <div class="ticket-card" data-redirect="dailypass.html">
+                <div class="ticket-icon">
+                    <i class="fas fa-calendar-day"></i>
+                </div>
+                <h3>Daily Pass</h3>
+                <div class="ticket-price">₹50 / ₹70</div>
+                <p>Get pass for <strong>₹50 (Within Pune)</strong> or <strong>₹70 (PCMC)</strong>. Unlimited travel for 24 hours.</p>
+                <small>Perfect for daily commuters</small>
+                <button class="ticket-btn">Book Daily Pass</button>
+            </div>
+
+            <!-- 2. DAILY TICKET (NEW - Source to Destination) -->
+            <div class="ticket-card" data-redirect="singleticket.html">
+                <div class="ticket-icon">
+                    <i class="fas fa-user"></i>
+                </div>
+                <h3>Book Daily Ticket</h3>
+                <div class="ticket-price">₹20+</div>
+                <p>Point-to-point ticket based on your <strong>source to destination</strong>. One-time journey ticket.</p>
+                <small>Flexible single trips</small>
+                <button class="ticket-btn">Book Daily Ticket</button>
+            </div>
+
+            <!-- 3. LONG-TERM PASSES (Monthly/Quarterly/Yearly CONSOLIDATED) -->
+            <div class="ticket-card" data-redirect="monthlyticket.html">
+                <div class="ticket-icon">
+                    <i class="fas fa-calendar-week"></i>
+                </div>
+                <h3>Long-term Pass</h3>
+                <div class="ticket-price">₹1200+</div>
+                <p><strong>Monthly/Quarterly/Yearly</strong> passes for <strong>Student, General, Senior Citizen</strong>. Unlimited travel.</p>
+                <small>Best Value - Save More</small>
+                <button class="ticket-btn">Book Long-term Pass</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+
+// ===============================
+// CHECK LOGIN STATUS
+// ===============================
+
+const userName = localStorage.getItem("userName");
+const userEmail = localStorage.getItem("userEmail");
+
+const loginLink = document.getElementById("loginLink");
+const profileDropdown = document.getElementById("profileDropdown");
+
+if (userName && userEmail) {
+
+    // HIDE LOGIN BUTTON
+    loginLink.style.display = "none";
+
+    // SHOW PROFILE
+    profileDropdown.style.display = "block";
+
+    // SHOW USER NAME
+    document.getElementById("profileName").textContent = userName;
+
+    // SHOW FIRST LETTER
+    document.getElementById("profileAvatar").textContent =
+        userName.charAt(0).toUpperCase();
+}
+
+// ===============================
+// LOGOUT FUNCTION
+// ===============================
+
+function logoutUser() {
+
+    localStorage.removeItem("userName");
+    localStorage.removeItem("userEmail");
+
+    alert("Logged out successfully!");
+
+    window.location.href = "login.html";
+}
+
+// ===============================
+// PROFILE DROPDOWN FUNCTIONALITY
+// ===============================
+
+const profileBtn = document.getElementById('profileBtn');
+const dropdownMenu = document.getElementById('dropdownMenu');
+
+profileBtn.addEventListener('click', () => {
+
+    dropdownMenu.classList.toggle('active');
+});
+
+document.addEventListener('click', (e) => {
+
+    if (!profileBtn.contains(e.target)) {
+
+        dropdownMenu.classList.remove('active');
+    }
+});
+
+// ===============================
+// TICKET CARD FUNCTIONALITY
+// ===============================
+
+document.querySelectorAll('.ticket-card').forEach(card => {
+
+    const redirectUrl = card.dataset.redirect;
+    const ticketBtn = card.querySelector('.ticket-btn');
+
+    // CARD CLICK
+    card.addEventListener('click', function(e) {
+
+        if (e.target === ticketBtn) return;
+
+        showLoading(card);
+
+        setTimeout(() => {
+
+            savePassAndRedirect(card, redirectUrl);
+
+        }, 800);
+    });
+
+    // BUTTON CLICK
+    ticketBtn.addEventListener('click', function(e) {
+
+        e.stopPropagation();
+
+        showLoading(card);
+
+        setTimeout(() => {
+
+            savePassAndRedirect(card, redirectUrl);
+
+        }, 800);
+    });
+});
+
+// ===============================
+// SHOW LOADING
+// ===============================
+
+function showLoading(card) {
+
+    card.classList.add('loading');
+
+    const btn = card.querySelector('.ticket-btn');
+
+    btn.textContent = 'Redirecting...';
+}
+
+// ===============================
+// HOVER EFFECT
+// ===============================
+
+document.querySelectorAll('.ticket-card').forEach(card => {
+
+    card.addEventListener('mouseenter', () => {
+
+        if (!card.classList.contains('loading')) {
+
+            card.classList.add('selected');
+        }
+    });
+
+    card.addEventListener('mouseleave', () => {
+
+        if (!card.classList.contains('loading')) {
+
+            card.classList.remove('selected');
+        }
+    });
+});
+
+// ===============================
+// SAVE PASS + REDIRECT
+// ===============================
+
+async function savePassAndRedirect(card, redirectUrl) {
+
+    // GET USER EMAIL
+    const userEmail = localStorage.getItem('userEmail');
+
+    // CHECK LOGIN
+    if (!userEmail) {
+
+        alert("Please login first!");
+
+        window.location.href = "login.html";
+
+        return;
+    }
+
+    // PASS DETAILS
+    let passType = '';
+    let price = 0;
+
+    // DAILY PASS
+    if (redirectUrl === 'dailypass.html') {
+
+        passType = 'Daily Pass';
+        price = 70;
+    }
+
+    // DAILY TICKET
+    else if (redirectUrl === 'singleticket.html') {
+
+        passType = 'Daily Ticket';
+        price = 20;
+    }
+
+    // LONG TERM PASS
+    else if (redirectUrl === 'monthlyticket.html') {
+
+        passType = 'Long-term Pass';
+        price = 1200;
+    }
+
+    // FORM DATA
+    const formData = new FormData();
+
+    formData.append('user_email', userEmail);
+    formData.append('pass_type', passType);
+    formData.append('price', price);
+
+    try {
+
+        // SEND DATA TO PHP
+        const response = await fetch('save_pass.php', {
+
+            method: 'POST',
+            body: formData
+        });
+
+        const data = await response.json();
+
+        // SUCCESS
+        if (data.success) {
+
+            console.log("Pass saved successfully");
+
+            // REDIRECT
+            window.location.href = redirectUrl;
+        }
+
+        // ERROR
+        else {
+
+            alert(data.message || "Failed to save pass");
+        }
+
+    }
+
+    catch (error) {
+
+        console.error("FETCH ERROR:", error);
+
+        alert("Server error");
+    }
+}
+
+</script>
+</body>
+</html>

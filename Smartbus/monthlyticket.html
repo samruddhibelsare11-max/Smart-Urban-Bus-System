@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monthly/Yearly Pass - Smart PMPML</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+   <!-- Replace nav in ALL HTML files -->
+<nav class="navbar">
+    <div class="nav-container">
+        <div class="logo">
+            <i class="fas fa-bus"></i> Smart PMPML
+        </div>
+        <ul class="nav-menu">
+            <li><a href="#home" onclick="showHome()">Home</a></li>
+            <li><a href="busroutes.html">Bus Routes</a></li>
+            <li><a href="livetracking.html">Live Tracking</a></li>
+            <li><a href="bookticket.html">Book Ticket</a></li>
+            <li id="authNav">
+                <a href="#" onclick="showLogin()">Login</a>
+            </li>
+        </ul>
+        <div class="hamburger">
+            <span></span><span></span><span></span>
+        </div>
+    </div>
+</nav>
+    <!-- Monthly/Yearly Pass Booking -->
+    <section class="section">
+        <div class="form-container" style="max-width: 700px;">
+            <div style="text-align: center; margin-bottom: 2.5rem;">
+                <i class="fas fa-calendar-alt" style="font-size: 4rem; color: #28a745;"></i>
+                <h2 style="color: var(--dark-gray);">Monthly/Yearly Pass</h2>
+                <p style="color: var(--gray);">Unlimited travel - Choose your plan</p>
+                <a href="bookticket.html" style="color: var(--primary-green);">← Back to Tickets</a>
+            </div>
+
+            <form id="passForm">
+                <!-- Pass Duration -->
+                <div class="form-group">
+                    <label><i class="fas fa-calendar"></i> Pass Duration *</label>
+                    <select id="passDuration" required onchange="updatePricing()">
+                        <option value="">Select Duration</option>
+                        <option value="monthly">Monthly (₹450-₹950)</option>
+                        <option value="quarterly">Quarterly (₹1200-₹2400)</option>
+                        <option value="yearly">Yearly (₹4500-₹9000)</option>
+                    </select>
+                </div>
+
+                <!-- User Type -->
+                <div class="form-group">
+                    <label><i class="fas fa-user-tag"></i> User Type *</label>
+                    <select id="userType" required onchange="updatePricing()">
+                        <option value="">Select Type</option>
+                        <option value="student">Student</option>
+                        <option value="general">General</option>
+                        <option value="senior">Senior Citizen</option>
+                    </select>
+                </div>
+
+                <!-- Student ID Field (Visible only for students) -->
+                <div id="studentSection" class="form-group" style="display: none;">
+                    <label><i class="fas fa-id-card"></i> Student ID Last 4 Digits *</label>
+                    <input type="text" id="studentId" placeholder="Last 4 digits" maxlength="4" pattern="[0-9]{4}">
+                </div>
+
+                <!-- Bus/Route Selection -->
+                <div class="form-group">
+                    <label><i class="fas fa-bus"></i> Route Type *</label>
+                    <select id="routeType" required onchange="updatePricing()">
+                        <option value="">Select Route</option>
+                        <option value="single">Single Route (e.g. Shivajinagar-Dhayri)</option>
+                        <option value="all">All Pune Routes</option>
+                    </select>
+                </div>
+
+                <!-- Bus Number (for single route) -->
+                <div id="busSection" class="form-group" style="display: none;">
+                    <label><i class="fas fa-bus"></i> Select Bus (Single Route) *</label>
+                    <select id="busNumber">
+                        <option value="51">51 - Shivajinagar → Dhayri (₹450 Student)</option>
+                        <option value="15">15 - Swargate → Hinjewadi (₹450 Student)</option>
+                        <option value="50">50 - PCMC → Shivajinagar (₹450 Student)</option>
+                        <option value="78">78 - Katraj → Kothrud (₹450 Student)</option>
+                    </select>
+                </div>
+
+                <!-- Custom Stops for Single Route -->
+                <div id="customStopsSection" class="form-group" style="display: none;">
+                    <label>Or Enter Stops</label>
+                    <div class="search-group">
+                        <input type="text" id="passSource" placeholder="From Stop" list="passStops">
+                        <input type="text" id="passDest" placeholder="To Stop" list="passStops">
+                    </div>
+                </div>
+
+                <!-- Gender & Gov ID -->
+                <div class="form-group">
+                    <label><i class="fas fa-venus-mars"></i> Gender *</label>
+                    <select id="gender" required>
+                        <option value="">Select Gender</option>
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fas fa-id-card"></i> Government ID Type *</label>
+                    <select id="govIdType" required onchange="updateIdPlaceholder()">
+                        <option value="">Select ID</option>
+                        <option value="aadhar">Aadhaar</option>
+                        <option value="pan">PAN</option>
+                        <option value="voter">Voter ID</option>
+                        <option value="dl">Driving License</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fas fa-hashtag"></i> Last 4 Digits *</label>
+                    <input type="text" id="govIdLast4" placeholder="XXXX" maxlength="4" pattern="[0-9]{4}" required>
+                </div>
+
+                <!-- Dynamic Pricing Display -->
+                <div id="pricingSection" class="form-group" style="background: #d4edda; padding: 2rem; border-radius: 15px; border-left: 5px solid #28a745;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <span style="font-size: 1.2rem;"><strong>Pass Price:</strong></span>
+                        <span id="passPrice" style="font-size: 2rem; font-weight: bold; color: #28a745;">₹0</span>
+                    </div>
+                    <div style="color: var(--dark-gray); font-size: 0.95rem;">
+                        <div id="pricingDetails">Select options above</div>
+                        <div style="margin-top: 0.5rem; font-size: 0.85rem; color: var(--gray);">
+                            Valid from: <span id="issueDate"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary" style="background: linear-gradient(45deg, #28a745, #20c997);">
+                    <i class="fas fa-credit-card"></i> Purchase Pass (₹<span id="finalPassPrice">0</span>)
+                </button>
+            </form>
+
+            <!-- Pass Generated -->
+            <div id="passGenerated" style="display: none; margin-top: 3rem;"></div>
+        </div>
+
+        <!-- Datalists -->
+        <datalist id="passStops">
+            <option>Shivajinagar</option><option>Dhayri</option><option>Swargate</option>
+            <option>Hinjewadi</option><option>PCMC</option><option>Katraj</option>
+            <option>Kothrud</option><option>Viman Nagar</option>
+        </datalist>
+    </section>
+
+    <script src="script.js"></script>
+    <script src="universal-pass.js"></script>
+<script>
+initMonthlyPassForm(); // pass_type = 'monthly_pass'
+</script>
+    <script>
+        // Pricing matrix (Monthly base prices)
+        const pricingMatrix = {
+            student: { single: 450, all: 750 },
+            general: { single: 650, all: 950 },
+            senior: { single: 550, all: 750 }
+        };
+
+        // Multipliers
+        const durationMultiplier = {
+            monthly: 1,
+            quarterly: 2.6,  // 3 months with 10% discount
+            yearly: 9.5      // 12 months with 20% discount
+        };
+
+        function updatePricing() {
+            const duration = document.getElementById('passDuration').value;
+            const userType = document.getElementById('userType').value;
+            const routeType = document.getElementById('routeType').value;
+            const passPrice = document.getElementById('passPrice');
+            const pricingDetails = document.getElementById('pricingDetails');
+            const finalPassPrice = document.getElementById('finalPassPrice');
+
+            if (duration && userType && routeType) {
+                const basePrice = pricingMatrix[userType][routeType];
+                const totalPrice = Math.round(basePrice * durationMultiplier[duration]);
+
+                passPrice.textContent = `₹${totalPrice}`;
+                finalPassPrice.textContent = totalPrice;
+
+                pricingDetails.innerHTML = `
+                    <strong>${userType.toUpperCase()} ${duration.toUpperCase()} ${routeType.toUpperCase()} Pass</strong><br>
+                    Base: ₹${basePrice} × ${durationMultiplier[duration].toFixed(1)} = ₹${totalPrice}
+                `;
+
+                // Show student ID if student
+                document.getElementById('studentSection').style.display = userType === 'student' ? 'block' : 'none';
+
+                // Show bus selection for single route
+                const busSection = document.getElementById('busSection');
+                const customStopsSection = document.getElementById('customStopsSection');
+                if (routeType === 'single') {
+                    busSection.style.display = 'block';
+                    customStopsSection.style.display = 'block';
+                } else {
+                    busSection.style.display = 'none';
+                    customStopsSection.style.display = 'none';
+                }
+            }
+        }
+
+        function updateIdPlaceholder() {
+            const idType = document.getElementById('govIdType').value;
+            document.getElementById('govIdLast4').placeholder = idType ? `Last 4 of ${idType.toUpperCase()}` : 'XXXX';
+        }
+
+        // Live date
+        function updateIssueDate() {
+            const today = new Date();
+            document.getElementById('issueDate').textContent = today.toLocaleDateString('en-IN', {
+                timeZone: 'Asia/Kolkata',
+                weekday: 'short', year: 'numeric', month: 'short', day: 'numeric'
+            });
+        }
+        updateIssueDate();
+
+        // Form submission
+        document.getElementById('passForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const duration = document.getElementById('passDuration');
+            const userType = document.getElementById('userType');
+            const routeType = document.getElementById('routeType');
+            const busNumber = document.getElementById('busNumber');
+            const passSource = document.getElementById('passSource');
+            const passDest = document.getElementById('passDest');
+            const studentId = document.getElementById('studentId');
+            const gender = document.getElementById('gender');
+            const govIdType = document.getElementById('govIdType');
+            const govIdLast4 = document.getElementById('govIdLast4');
+            const price = document.getElementById('finalPassPrice').textContent;
+
+            const passId = `P${userType.value.charAt(0).toUpperCase()}${duration.value.charAt(0)}${Date.now().toString().slice(-6)}`;
+
+            let routeInfo = routeType.value === 'all' ? 'All Pune Routes' : 
+                           (busNumber.value ? `Bus ${busNumber.value}` : `${passSource.value} → ${passDest.value}`);
+
+            document.getElementById('passGenerated').innerHTML = `
+                <div style="padding: 2rem; background: #d4edda; border-radius: 20px; border: 4px solid #28a745; text-align: center;">
+                    <i class="fas fa-check-circle" style="font-size: 5rem; color: #28a745;"></i>
+                    <h3 style="color: #28a745; margin: 1rem 0;">Pass Activated!</h3>
+                    
+                    <div style="background: white; padding: 2.5rem; border-radius: 20px; margin: 2rem 0; box-shadow: var(--shadow); max-width: 500px; margin-left: auto; margin-right: auto;">
+                        <div style="font-size: 1.4rem; font-weight: bold; color: #28a745; margin-bottom: 1.5rem; letter-spacing: 2px;">
+                            ${passId}
+                        </div>
+                        <div style="text-align: left; font-size: 1rem;">
+                            <div><strong>Type:</strong> ${userType.options[userType.selectedIndex].text} ${duration.options[duration.selectedIndex].text}</div>
+                            <div><strong>Route:</strong> ${routeInfo}</div>
+                            <div><strong>Gender:</strong> ${gender.value.toUpperCase()}</div>
+                            ${userType.value === 'student' ? `<div><strong>Student ID:</strong> ****${studentId.value}</div>` : ''}
+                            <div><strong>Gov ID:</strong> ${govIdType.options[govIdType.selectedIndex].text} (****${govIdLast4.value})</div>
+                            <div style="margin-top: 1rem; padding-top: 1rem; border-top: 2px solid #28a745; font-weight: bold; color: #28a745;">
+                                Total: ₹${price} | Valid ${duration.value.toUpperCase()}
+                            </div>
+                            <div style="font-size: 0.9rem; color: var(--gray); margin-top: 0.5rem;">
+                                Issued: ${document.getElementById('issueDate').textContent}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="qr-container" style="margin: 2rem 0;">
+                        <div class="qr-code" style="background: linear-gradient(45deg, #28a745, #20c997); color: white;">
+                            <div style="font-family: monospace; font-size: 1.8rem; letter-spacing: 0.3rem;">
+                                ${passId}<br>
+                                ${govIdLast4.value}
+                            </div>
+                        </div>
+                    </div>
+
+                    <p style="color: var(--dark-gray); font-size: 1rem;">
+                        <strong>✅ Show QR + ID to conductor daily</strong>
+                    </p>
+                    <button onclick="printPass()" class="btn-primary" style="background: linear-gradient(45deg, #28a745, #20c997); padding: 1.2rem 3rem; font-size: 1.1rem;">
+                        <i class="fas fa-print"></i> Print Pass
+                    </button>
+                </div>
+            `;
+
+            document.getElementById('passForm').style.display = 'none';
+            document.getElementById('passGenerated').style.display = 'block';
+        });
+
+        function printPass() {
+            window.print();
+        }
+    </script>
+</body>
+</html>

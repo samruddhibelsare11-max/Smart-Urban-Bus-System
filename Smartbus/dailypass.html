@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Pass - Smart PMPML</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.08);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            padding: 1rem 0;
+        }
+
+        .nav-container {
+            max-width: 800px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 1.5rem;
+        }
+
+        .logo {
+            font-size: 1.4rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #28a745, #20c997);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .back-link {
+            color: #28a745;
+            font-weight: 600;
+            padding: 0.6rem 1.2rem;
+            border-radius: 25px;
+            background: rgba(40, 167, 69, 0.1);
+            border: 2px solid rgba(40, 167, 69, 0.2);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .back-link:hover {
+            background: rgba(40, 167, 69, 0.2);
+        }
+
+        .main-content {
+            padding-top: 90px;
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        /* COMPACT PRICE SELECTION */
+        .price-selection {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border: 2px solid #e9ecef;
+        }
+
+        .price-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #28a745;
+            margin-bottom: 1rem;
+        }
+
+        .price-grid {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+        }
+
+        .price-card {
+            border: 3px solid #e9ecef;
+            border-radius: 16px;
+            padding: 1.5rem 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+            text-align: center;
+        }
+
+        .price-card:hover {
+            border-color: #28a745;
+            transform: translateY(-3px);
+        }
+
+        .price-card.selected {
+            border-color: #28a745;
+            background: rgba(40, 167, 69, 0.1);
+        }
+
+        .price-amount {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #28a745;
+            margin-bottom: 0.25rem;
+        }
+
+        .price-label {
+            font-weight: 600;
+            color: #333;
+            font-size: 0.95rem;
+        }
+
+        /* SIMPLE SMALL FORM */
+        .booking-form {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+            border: 2px solid #e9ecef;
+            display: none;
+        }
+
+        .booking-form.show {
+            display: block;
+        }
+
+        .form-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #28a745;
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 0.9rem 1rem;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #28a745;
+            box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.1);
+        }
+
+        /* SIMPLE GOV ID */
+        .gov-id-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .gov-id-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 1rem;
+        }
+
+        .id-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .id-option {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .id-checkbox {
+            display: none;
+        }
+
+        .id-label {
+            display: block;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-weight: 500;
+            background: #fafbfc;
+        }
+
+        .id-checkbox:checked + .id-label {
+            border-color: #28a745;
+            background: rgba(40, 167, 69, 0.1);
+            color: #28a745;
+        }
+
+        .id-label:hover {
+            border-color: #28a745;
+        }
+
+        .last4-group {
+            display: none;
+            margin-top: 0.75rem;
+        }
+
+        .last4-group.show {
+            display: block;
+        }
+
+        .last4-input {
+            width: 100%;
+            padding: 0.9rem;
+            border: 2px solid #28a745;
+            border-radius: 10px;
+            font-weight: 700;
+            text-align: center;
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            background: rgba(40, 167, 69, 0.05);
+        }
+
+        /* GENDER */
+        .gender-group {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .gender-option {
+            flex: 1;
+        }
+
+        .gender-radio {
+            display: none;
+        }
+
+        .gender-label {
+            display: block;
+            padding: 0.9rem 1rem;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-weight: 600;
+            background: #fafbfc;
+        }
+
+        .gender-radio:checked + .gender-label {
+            border-color: #28a745;
+            background: rgba(40, 167, 69, 0.1);
+            color: #28a745;
+        }
+
+        /* BUTTON */
+        .get-pass-btn {
+            width: 100%;
+            padding: 1.1rem;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .get-pass-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(40, 167, 69, 0.3);
+        }
+
+        .get-pass-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* COMPACT TICKET */
+        .ticket-pass {
+            display: none;
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            margin-top: 2rem;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+            border: 3px solid #28a745;
+            text-align: center;
+        }
+
+        .ticket-pass.show {
+            display: block;
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .ticket-header {
+            margin-bottom: 1.5rem;
+        }
+
+        .ticket-icon {
+            font-size: 2.5rem;
+            color: #28a745;
+            margin-bottom: 0.75rem;
+        }
+
+        .ticket-type {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #28a745;
+            margin-bottom: 0.5rem;
+        }
+
+        .ticket-id {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: #28a745;
+            background: rgba(40, 167, 69, 0.2);
+            padding: 0.6rem 1.2rem;
+            border-radius: 10px;
+            display: inline-block;
+            margin-bottom: 1.5rem;
+        }
+
+        .ticket-details {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+            font-size: 0.95rem;
+        }
+
+        .detail-row:last-child {
+            margin-bottom: 0;
+            font-weight: 700;
+            color: #28a745;
+        }
+
+        .validity {
+            background: rgba(40, 167, 69, 0.1);
+            border-radius: 10px;
+            padding: 0.75rem;
+            margin-top: 1rem;
+            font-weight: 600;
+            color: #28a745;
+        }
+
+        .print-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 1rem;
+        }
+
+        @media (max-width: 480px) {
+            .main-content {
+                padding: 0 0.5rem;
+            }
+            .price-grid {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="bookticket.html" class="logo">
+                <i class="fas fa-bus"></i> Smart PMPML
+            </a>
+            <a href="bookticket.html" class="back-link">
+                <i class="fas fa-arrow-left"></i> Back
+            </a>
+        </div>
+    </nav>
+
+    <div class="main-content">
+        <!-- COMPACT PRICE -->
+        <div class="price-selection" id="priceSection">
+            <h3 class="price-title">Daily Pass</h3>
+            <div class="price-grid">
+                <div class="price-card" data-price="50" data-area="Within Pune">
+                    <div class="price-amount">₹50</div>
+                    <div class="price-label">Pune Limits</div>
+                </div>
+                <div class="price-card" data-price="70" data-area="Pune + PCMC">
+                    <div class="price-amount">₹70</div>
+                    <div class="price-label">Pune + PCMC</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SIMPLE SMALL FORM -->
+        <form class="booking-form" id="bookingForm">
+            <h3 class="form-title" id="formTitle">Pune Daily Pass - ₹50</h3>
+            
+            <div class="form-group">
+                <label>Date</label>
+                <input type="date" id="travelDate" required>
+            </div>
+
+            <div class="form-group">
+                <label>Time</label>
+                <select id="travelTime" required>
+                    <option value="">Select</option>
+                    <option value="06:00">6:00 AM</option>
+                    <option value="08:00">8:00 AM</option>
+                    <option value="10:00">10:00 AM</option>
+                    <option value="12:00">12:00 PM</option>
+                    <option value="14:00">2:00 PM</option>
+                    <option value="16:00">4:00 PM</option>
+                    <option value="18:00">6:00 PM</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Gender</label>
+                <div class="gender-group">
+                    <div class="gender-option">
+                        <input type="radio" class="gender-radio" name="gender" value="Male" id="male">
+                        <label for="male" class="gender-label">Male</label>
+                    </div>
+                    <div class="gender-option">
+                        <input type="radio" class="gender-radio" name="gender" value="Female" id="female">
+                        <label for="female" class="gender-label">Female</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="gov-id-group">
+                <label class="gov-id-title">Gov ID (Last 4 Digits)</label>
+                <div class="id-options">
+                    <div class="id-option">
+                        <input type="radio" class="id-checkbox" name="govId" value="Aadhaar" id="aadhar">
+                        <label for="aadhar" class="id-label">Aadhaar</label>
+                    </div>
+                    <div class="id-option">
+                        <input type="radio" class="id-checkbox" name="govId" value="PAN" id="pan">
+                        <label for="pan" class="id-label">PAN</label>
+                    </div>
+                    <div class="id-option">
+                        <input type="radio" class="id-checkbox" name="govId" value="Voter" id="voter">
+                        <label for="voter" class="id-label">Voter ID</label>
+                    </div>
+                </div>
+                <div class="last4-group" id="last4Group">
+                    <input type="text" class="last4-input" id="last4Input" placeholder="1234" maxlength="4">
+                </div>
+            </div>
+
+            <button type="submit" class="get-pass-btn" id="getPassBtn" disabled>Get Pass</button>
+        </form>
+
+        <!-- COMPACT TICKET -->
+        <div class="ticket-pass" id="ticketPass">
+            <div class="ticket-header">
+                <i class="fas fa-bus ticket-icon"></i>
+                <div class="ticket-type" id="ticketType">Daily Pass</div>
+                <div class="ticket-id" id="ticketId">DP-123456</div>
+            </div>
+
+            <div class="ticket-details">
+                <div class="detail-row">
+                    <span>Type:</span><span id="passArea">-</span>
+                </div>
+                <div class="detail-row">
+                    <span>₹:</span><span id="passAmount">-</span>
+                </div>
+                <div class="detail-row">
+                    <span>Date:</span><span id="passDate">-</span>
+                </div>
+                <div class="detail-row">
+                    <span>Time:</span><span id="passTime">-</span>
+                </div>
+                <div class="detail-row">
+                    <span>Gender:</span><span id="passGender">-</span>
+                </div>
+                <div class="detail-row">
+                    <span>ID:</span><span id="passGovId">-</span>
+                </div>
+            </div>
+
+            <div class="validity">✅ Valid 24 Hours • Single User Only</div>
+            <button class="print-btn" onclick="window.print()">Print Ticket</button>
+        </div>
+
+        <div class="qr-section">
+
+    <h3>Your Bus Pass QR</h3>
+
+    <div id="qrcode"></div>
+
+    <p id="passIdText"></p>
+
+</div>
+    </div>
+        
+        // User simulation
+        const currentUser = 'USER' + Math.floor(Math.random() * 9999);
+
+        // Today default
+        document.getElementById('travelDate').value = new Date().toISOString().split('T')[0];
+
+        let selectedPrice = null;
+        let selectedArea = null;
+
+        // Price selection
+        document.querySelectorAll('.price-card').forEach(card => {
+            card.addEventListener('click', () => {
+                document.querySelectorAll('.price-card').forEach(c => c.classList.remove('selected'));
+                card.classList.add('selected');
+                selectedPrice = card.dataset.price;
+                selectedArea = card.dataset.area;
+                document.getElementById('formTitle').textContent = `${selectedArea} - ₹${selectedPrice}`;
+                document.getElementById('priceSection').style.display = 'none';
+                document.getElementById('bookingForm').classList.add('show');
+            });
+        });
+
+        // Gov ID selection
+        document.querySelectorAll('.id-checkbox').forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                document.getElementById('last4Group').classList.add('show');
+                document.getElementById('last4Input').focus();
+                validateForm();
+            });
+        });
+
+        // Gender selection
+        document.querySelectorAll('.gender-radio').forEach(radio => {
+            radio.addEventListener('change', validateForm);
+        });
+
+        // Last 4 digits
+        document.getElementById('last4Input').addEventListener('input', function() {
+            this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0,4);
+            validateForm();
+        });
+
+        // Other inputs
+        ['travelDate', 'travelTime'].forEach(id => {
+            document.getElementById(id).addEventListener('change', validateForm);
+        });
+
+        function validateForm() {
+            const govId = document.querySelector('input[name="govId"]:checked');
+            const gender = document.querySelector('input[name="gender"]:checked');
+            const last4 = document.getElementById('last4Input').value.length === 4;
+            
+            document.getElementById('getPassBtn').disabled = !(selectedPrice && govId && gender && last4);
+        }
+        
+
+        // Generate pass
+        document.getElementById('bookingForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const govId = document.querySelector('input[name="govId"]:checked').value;
+            const gender = document.querySelector('input[name="gender"]:checked').value;
+            const last4 = document.getElementById('last4Input').value;
+            const date = document.getElementById('travelDate').value;
+            const time = document.getElementById('travelTime').value;
+            
+            const passId = `DP-${currentUser}-${Date.now().toString().slice(-4)}`;
+            
+            // Fill ticket
+            document.getElementById('ticketType').textContent = `${selectedArea} Pass`;
+            document.getElementById('ticketId').textContent = passId;
+            document.getElementById('passArea').textContent = selectedArea;
+            document.getElementById('passAmount').textContent = `₹${selectedPrice}`;
+            document.getElementById('passDate').textContent = date;
+            document.getElementById('passTime').textContent = time;
+            document.getElementById('passGender').textContent = gender;
+            document.getElementById('passGovId').textContent = `${govId} ****${last4}`;
+            
+            document.getElementById('bookingForm').style.display = 'none';
+            document.getElementById('ticketPass').classList.add('show');
+            // ==========================
+// GENERATE QR CODE
+// ==========================
+
+// QR DATA
+const qrData = JSON.stringify({
+
+    passId: passId,
+    area: selectedArea,
+    amount: selectedPrice,
+    date: date,
+    time: time,
+    gender: gender,
+    govId: `${govId}****${last4}`
+
+});
+
+// CLEAR OLD QR
+document.getElementById("qrcode").innerHTML = "";
+
+// CREATE QR
+new QRCode(document.getElementById("qrcode"), {
+
+    text: qrData,
+
+    width: 180,
+    height: 180
+
+});
+            
+            console.log('User Pass:', {user: currentUser, passId, singleUse: true});
+        });
+        
+    </script>
+</body>
+</html>

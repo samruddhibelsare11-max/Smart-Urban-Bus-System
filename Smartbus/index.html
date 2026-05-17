@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart PMPML - Modern Public Transport</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f8f9fa;
+        }
+
+        /* 🆕 FIXED PROFILE CSS */
+        .profile-dropdown { position: relative; }
+        .profile-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            padding: 0.6rem 1.2rem;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+            border: none;
+            cursor: pointer;
+        }
+        .profile-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+        }
+        .profile-avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #fff, #f8f9fa);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: #28a745;
+            border: 2px solid rgba(255,255,255,0.8);
+        }
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            min-width: 200px;
+            background: rgba(255,255,255,0.98);
+            backdrop-filter: blur(20px);
+            border-radius: 12px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+            border: 1px solid rgba(255,255,255,0.2);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-8px);
+            transition: all 0.3s ease;
+            z-index: 1001;
+            margin-top: 5px;
+        }
+        .dropdown-menu.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0.8rem 1rem;
+            color: #333;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+        .dropdown-item:hover {
+            background: rgba(40, 167, 69, 0.1);
+            color: #28a745;
+            padding-left: 1.3rem;
+        }
+        .dropdown-item:last-child { border-bottom: none; color: #dc3545; }
+        .dropdown-item:last-child:hover { background: rgba(220, 53, 69, 0.1); }
+
+        /* NAVBAR */
+        .navbar {
+            background: rgba(255,255,255,0.98);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            padding: 0.8rem 0;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 3rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #28a745;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .logo i { font-size: 1.6rem; color: #20c997; }
+
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-menu a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            font-size: 0.95rem;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-menu a:hover { 
+            color: #28a745; 
+            background: rgba(40,167,69,0.1); 
+        }
+
+        .login-link {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white !important;
+            padding: 0.6rem 1.4rem !important;
+            border-radius: 25px !important;
+            font-weight: 600 !important;
+            box-shadow: 0 4px 15px rgba(40,167,69,0.3);
+        }
+
+        .login-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(40,167,69,0.4);
+        }
+
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+        }
+
+        .hamburger span {
+            width: 22px;
+            height: 2px;
+            background: #333;
+            margin: 2px 0;
+            transition: 0.3s;
+        }
+
+        /* HERO */
+        .hero {
+            padding: 110px 0 80px;
+            min-height: 90vh;
+            background: linear-gradient(135deg, #f8fff9 0%, #e8f5f2 100%);
+        }
+
+        .hero-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 3rem;
+            padding: 0 3rem;
+        }
+
+        .search-container {
+            flex: 1;
+            max-width: 480px;
+        }
+
+        .search-container h1 {
+            font-size: 3.2rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #28a745, #20c997);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.1;
+        }
+
+        .search-container p {
+            font-size: 1.25rem;
+            margin-bottom: 1.2rem;
+            color: #495057;
+        }
+        
+        #personalizedWelcome {
+            background: linear-gradient(135deg, rgba(40,167,69,0.06), rgba(32,201,151,0.06));
+            padding: 0.5rem 0.9rem;
+            border-radius: 8px;
+            margin: 0.8rem 0 1.8rem 0;
+            border-left: 3px solid #28a745;
+            font-size: 0.85rem;
+            max-width: 240px;
+            box-shadow: 0 2px 8px rgba(40,167,69,0.1);
+            display: none;
+            font-weight: 500;
+        }
+
+        #personalizedWelcome i { 
+            font-size: 0.75rem; 
+            margin-right: 6px; 
+        }
+
+        .search-group {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+            margin-top: 1.5rem;
+        }
+
+        .search-input {
+            padding: 1.1rem 1.2rem 1.1rem 3.5rem;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: rgba(255,255,255,0.9);
+            width: 100%;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #28a745;
+            box-shadow: 0 0 0 3px rgba(40,167,69,0.1);
+        }
+
+        .search-btn {
+            width: 100%;
+            padding: 1.2rem;
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 2rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(40,167,69,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(40,167,69,0.4);
+        }
+
+        /* 🔥 SMALL RESULTS BOX - FIXED Z-INDEX */
+        .results-box {
+            position: fixed;
+            top: 140px;
+            right: 3rem;
+            width: 320px;
+            background: rgba(255,255,255,0.98);
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.25);
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 1.2rem;
+            max-height: 450px;
+            overflow-y: auto;
+            display: none;
+            z-index: 2000;
+            animation: slideInRight 0.3s ease;
+        }
+
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .close-results {
+            position: absolute;
+            top: 12px;
+            right: 14px;
+            background: none;
+            border: none;
+            font-size: 1.3rem;
+            color: #999;
+            cursor: pointer;
+            padding: 0.3rem;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .close-results:hover { 
+            background: rgba(0,0,0,0.1); 
+            color: #333; 
+        }
+
+        .results-header {
+            text-align: center;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .results-header h3 {
+            font-size: 1.1rem;
+            color: #28a745;
+            margin-bottom: 0.3rem;
+            font-weight: 700;
+        }
+
+        .results-route {
+            font-size: 0.85rem;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .bus-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0.9rem 0;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            font-size: 0.95rem;
+        }
+
+        .bus-item:last-child { border-bottom: none; }
+
+        .bus-number {
+            font-weight: 800;
+            color: #28a745;
+            font-size: 1.15rem;
+            min-width: 75px;
+            background: rgba(40,167,69,0.1);
+            padding: 0.3rem 0.6rem;
+            border-radius: 8px;
+        }
+
+        .bus-details {
+            flex: 1;
+            font-size: 0.82rem;
+            color: #666;
+        }
+
+        .bus-time { font-weight: 600; color: #28a745; }
+
+        .no-results {
+            text-align: center;
+            padding: 2.5rem 1rem;
+            color: #999;
+            font-size: 0.9rem;
+        }
+
+        .no-results i {
+            font-size: 2.2rem;
+            display: block;
+            margin-bottom: 0.8rem;
+            color: #ddd;
+        }
+
+        /* 🆕 FIXED MAP */
+        .map-container {
+            flex: 1;
+            max-width: 550px;
+            height: 420px !important;
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            background: #f8f9fa;
+        }
+
+        #heroMiniMap {
+            width: 100% !important;
+            height: 100% !important;
+            border-radius: 20px;
+        }
+
+        .map-badge {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(20px);
+            padding: 0.7rem 1.1rem;
+            border-radius: 25px;
+            font-weight: 700;
+            color: #28a745;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.85rem;
+        }
+
+        /* MOBILE */
+        @media (max-width: 768px) {
+            .hamburger { display: flex; }
+            .hero-content { 
+                flex-direction: column; 
+                gap: 2rem; 
+                padding: 0 1.5rem; 
+                text-align: center; 
+            }
+            .results-box {
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                left: 20px;
+                width: auto;
+                max-height: 70vh;
+            }
+            .nav-menu {
+                position: fixed;
+                left: -100%;
+                top: 70px;
+                flex-direction: column;
+                background: white;
+                width: 100%;
+                text-align: center;
+                padding: 2rem 0;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+                transition: left 0.3s ease;
+            }
+            .nav-menu.active { left: 0; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="#" class="logo">
+                <i class="fas fa-bus"></i> Smart Urban Bus
+            </a>
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="busroutes.html">Bus Routes</a></li>
+                <li><a href="livetracking.html">Live Tracking</a></li>
+                <li><a href="bookticket.html">Book Ticket</a></li>
+                <li id="authNav">
+                    <a href="#" class="login-link">
+                        <i class="fas fa-sign-in-alt"></i> Login
+                    </a>
+                </li>
+            </ul>
+            <div class="hamburger" onclick="toggleMenu()">
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-content">
+            <div class="search-container">
+                <h1 id="heroTitle">Smart PMPML</h1>
+                <p id="heroSubtitle">Find buses instantly</p>
+                
+                <div id="personalizedWelcome" style="display: none;">
+                    <i class="fas fa-user-check"></i>
+                    <span id="welcomeMessage"></span>
+                </div>
+                
+                <div class="search-group">
+                    <div style="position: relative;">
+                        <i class="fas fa-map-marker-alt" style="position: absolute; left: 1.2rem; top: 50%; transform: translateY(-50%); color: #28a745; z-index: 2; font-size: 1rem;"></i>
+                        <input type="text" class="search-input" placeholder="From (Swargate, PCMC...)" id="source">
+                    </div>
+                    <div style="position: relative;">
+                        <i class="fas fa-flag-checkered" style="position: absolute; left: 1.2rem; top: 50%; transform: translateY(-50%); color: #20c997; z-index: 2; font-size: 1rem;"></i>
+                        <input type="text" class="search-input" placeholder="To (Hinjewadi, Shivajinagar...)" id="destination">
+                    </div>
+                </div>
+                <button class="search-btn" onclick="findBuses()">
+                    <i class="fas fa-search"></i> Find Buses
+                </button>
+            </div>
+
+            <!-- 🆕 FIXED MAP -->
+            <div class="map-container">
+                <div id="heroMiniMap"></div>
+                <div class="map-badge">
+                    <i class="fas fa-map-marker-alt"></i> 500+ Stops Live
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 🆕 FIXED RESULTS BOX -->
+    <div class="results-box" id="resultsBox">
+        <button class="close-results" onclick="closeResults()" title="Close">×</button>
+        <div class="results-header">
+            <h3 id="resultsTitle">Loading...</h3>
+            <div class="results-route" id="resultsRoute"></div>
+        </div>
+        <div id="busesList"></div>
+        <div class="no-results" id="noResults" style="display: none;">
+            <i class="fas fa-bus"></i>
+            <p>No buses found for this route</p>
+        </div>
+    </div>
+
+    <script>
+    let currentUser = null;
+    let dropdownTimeout;
+
+    // PMPML ROUTES
+    const busRoutes = {
+        'swargate': {
+            'hinjewadi': ['PMPML-25', 'PMPML-112', 'PMPML-293', 'PMPML-650'],
+            'shivajinagar': ['PMPML-5', 'PMPML-36', 'PMPML-150'],
+            'pcmc': ['PMPML-25', 'PMPML-206', 'PMPML-293']
+        },
+        'pcmc': {
+            'swargate': ['PMPML-25', 'PMPML-206', 'PMPML-293', 'PMPML-652'],
+            'hinjewadi': ['PMPML-206', 'PMPML-652'],
+            'shivajinagar': ['PMPML-206']
+        },
+        'hinjewadi': {
+            'swargate': ['PMPML-25', 'PMPML-112', 'PMPML-293'],
+            'pcmc': ['PMPML-206', 'PMPML-652'],
+            'shivajinagar': ['PMPML-807']
+        },
+        'shivajinagar': {
+            'swargate': ['PMPML-5', 'PMPML-36', 'PMPML-150'],
+            'pcmc': ['PMPML-206'],
+            'hinjewadi': ['PMPML-807']
+        }
+    };
+
+    function checkLoginStatus() {
+        const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+        const userEmail = localStorage.getItem('userEmail');
+        if (isLoggedIn && userEmail) {
+            currentUser = { email: userEmail };
+            updateUIForLoggedInUser(userEmail);
+        }
+    }
+
+    function updateUIForLoggedInUser(email) {
+        const authNav = document.getElementById('authNav');
+        const heroTitle = document.getElementById('heroTitle');
+        const personalizedWelcome = document.getElementById('personalizedWelcome');
+        const welcomeMessage = document.getElementById('welcomeMessage');
+        
+        const username = email.split('@')[0] || 'User';
+        
+        authNav.innerHTML = `
+            <div class="profile-dropdown">
+                <button class="profile-btn" id="profileBtn">
+                    <div class="profile-avatar">${username.charAt(0).toUpperCase()}</div>
+                    <span>${username}</span>
+                    <i class="fas fa-chevron-down" style="font-size: 0.75rem;"></i>
+                </button>
+                <div class="dropdown-menu" id="profileDropdown">
+                    <a href="#" class="dropdown-item"><i class="fas fa-user"></i> Profile</a>
+                    <a href="#" class="dropdown-item"><i class="fas fa-ticket-alt"></i> Bookings</a>
+                    <a href="#" class="dropdown-item"><i class="fas fa-route"></i> Trips</a>
+                    <hr style="margin: 0; border: none; height: 1px; background: rgba(0,0,0,0.1);">
+                    <a href="#" class="dropdown-item" onclick="handleLogout(event)"><i class="fas fa-sign-out-alt"></i> Sign Out</a>
+                </div>
+            </div>
+        `;
+        
+        heroTitle.innerHTML = `Welcome, ${username}!`;
+        welcomeMessage.innerHTML = `Hi ${username}!`;
+        personalizedWelcome.style.display = 'block';
+        
+        // Add click listener
+        document.getElementById('profileBtn').onclick = toggleProfileDropdown;
+        attachProfileListeners();
+    }
+
+    function toggleProfileDropdown() {
+        const dropdown = document.getElementById('profileDropdown');
+        dropdown.classList.toggle('active');
+        clearTimeout(dropdownTimeout);
+        dropdownTimeout = setTimeout(() => {
+            if (dropdown.classList.contains('active')) return;
+            dropdown.classList.remove('active');
+        }, 2000);
+    }
+
+    function attachProfileListeners() {
+        document.addEventListener('click', function(event) {
+            const profileDropdown = document.getElementById('profileDropdown');
+            const profileBtn = document.getElementById('profileBtn');
+            if (profileBtn && !profileBtn.contains(event.target) && 
+                profileDropdown && !profileDropdown.contains(event.target)) {
+                profileDropdown.classList.remove('active');
+            }
+        });
+    }
+
+    function handleLogout(event) {
+        event.preventDefault();
+        localStorage.removeItem('isLoggedIn');
+        localStorage.removeItem('userEmail');
+        location.reload();
+    }
+
+    function toggleMenu() {
+        document.getElementById('navMenu').classList.toggle('active');
+    }
+
+    function findBuses() {
+        const source = document.getElementById('source').value.toLowerCase().trim();
+        const destination = document.getElementById('destination').value.toLowerCase().trim();
+        
+        if (!source || !destination) {
+            alert('Please enter both FROM and TO locations!');
+            return;
+        }
+
+        const buses = busRoutes[source]?.[destination] || [];
+        const resultsBox = document.getElementById('resultsBox');
+        const resultsTitle = document.getElementById('resultsTitle');
+        const resultsRoute = document.getElementById('resultsRoute');
+        const busesList = document.getElementById('busesList');
+        const noResults = document.getElementById('noResults');
+
+        resultsTitle.textContent = `${buses.length} Bus${buses.length === 1 ? '' : 'es'}`;
+        resultsRoute.textContent = `${source.toUpperCase()} → ${destination.toUpperCase()}`;
+
+        if (buses.length > 0) {
+            busesList.innerHTML = buses.map(bus => `
+                <div class="bus-item">
+                    <span class="bus-number">${bus}</span>
+                    <div class="bus-details">
+                        <div>⏱️ Next: 5-10 min</div>
+                        <div class="bus-time">₹25-45</div>
+                    </div>
+                </div>
+            `).join('');
+            noResults.style.display = 'none';
+        } else {
+            busesList.innerHTML = '';
+            noResults.style.display = 'block';
+        }
+
+        resultsBox.style.display = 'block';
+    }
+
+    function closeResults() {
+        document.getElementById('resultsBox').style.display = 'none';
+    }
+
+    /* 🆕 FIXED MAP INIT */
+    function initHeroMap() {
+        const mapContainer = document.getElementById('heroMiniMap');
+        map = L.map(mapContainer).setView([18.5204, 73.8567], 12);
+        
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap'
+        }).addTo(map);
+        
+        // Pune markers
+        L.marker([18.5204, 73.8567]).addTo(map)
+            .bindPopup('🚌 Pune Central');
+        L.marker([18.5314, 73.8446]).addTo(map)
+            .bindPopup('🚌 Swargate');
+        L.marker([18.6101, 73.7412]).addTo(map)
+            .bindPopup('🚌 Hinjewadi');
+    }
+
+    // Enter key
+    document.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') findBuses();
+    });
+
+    // Load
+    window.addEventListener('load', function() {
+        checkLoginStatus();
+        setTimeout(initHeroMap, 100); // Ensure DOM ready
+    });
+    </script>
+</body>
+</html>
